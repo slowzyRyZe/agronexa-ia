@@ -3,82 +3,165 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f6b35">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Agronexa IA">
 <title>Agronexa IA</title>
-<link rel="apple-touch-icon" href="icon.png">
-<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 *{box-sizing:border-box}
-body{margin:0;height:100dvh;display:flex;flex-direction:column;font:16px -apple-system,sans-serif;background:#f3f7f1;color:#17251a}
-header{background:#1f6b35;color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 14px 12px;display:flex;justify-content:space-between;align-items:center}
+:root{--bg:#f3f7f1;--card:#fff;--text:#17251a;--muted:#5b6b5e;--green:#1f6b35;--green2:#2e8b47;--user:#cfe8c6;--line:#b9ccb4}
+@media(prefers-color-scheme:dark){:root{--bg:#101812;--card:#1b261e;--text:#eef6ee;--muted:#a9bdaa;--user:#245c33;--line:#38503c}}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 14px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 h1{font-size:19px;margin:0}
-button{font:inherit;border:0;border-radius:18px;padding:9px 14px;background:#1f6b35;color:#fff}
-header button{background:#ffffff30;margin-left:6px}
-#chat{flex:1;overflow-y:auto;padding:14px}
-.m{max-width:85%;width:fit-content;padding:10px 13px;border-radius:16px;margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff}
-.user{margin-left:auto;background:#cfe8c6}
-form{display:flex;gap:8px;padding:10px 10px calc(env(safe-area-inset-bottom) + 10px);background:#fff;align-items:flex-end}
-textarea,input[type=password],input[type=text]{font:inherit;width:100%;border:1px solid #b9ccb4;border-radius:14px;padding:9px 12px}
-form textarea{resize:none;max-height:110px}
-#clip{font-size:22px;padding:6px}
-#clip.on{background:#cfe8c6;border-radius:10px}
-dialog{width:92%;border:0;border-radius:18px;padding:18px}
-label{display:block;margin:10px 0 4px;font-weight:600}
+.sub{font-size:12px;opacity:.85}
+button{font:inherit;border:0;border-radius:18px;padding:9px 14px;background:var(--green);color:#fff;cursor:pointer}
+button:active{transform:scale(.98)}
+header button{background:#ffffff30;margin-left:6px;padding:8px 12px}
+#chat{flex:1;overflow-y:auto;padding:14px;scroll-behavior:smooth}
+.m{max-width:88%;width:fit-content;padding:10px 13px;border-radius:16px;margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);box-shadow:0 1px 3px #0001;line-height:1.45}
+.user{margin-left:auto;background:var(--user)}
+.m img{max-width:220px;border-radius:12px;display:block;margin-bottom:6px}
+.copy{display:block;margin-top:6px;background:transparent;color:var(--muted);padding:2px 0;font-size:13px}
+#quick{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 2px;scrollbar-width:none}
+#quick::-webkit-scrollbar{display:none}
+#quick button{white-space:nowrap;background:var(--card);color:var(--text);border:1px solid var(--line);font-size:14px;padding:7px 12px}
+form{display:flex;gap:8px;padding:10px 10px calc(env(safe-area-inset-bottom) + 10px);background:var(--card);align-items:flex-end;border-top:1px solid var(--line)}
+textarea,input[type=password],input[type=text]{font:inherit;width:100%;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);color:var(--text)}
+form textarea{resize:none;max-height:120px}
+#clip{font-size:22px;padding:6px;cursor:pointer;border-radius:10px}
+#clip.on{background:var(--user)}
+#preview{display:none;align-items:center;gap:8px;padding:8px 12px;background:var(--card)}
+#preview img{width:52px;height:52px;object-fit:cover;border-radius:10px}
+#preview button{background:transparent;color:var(--muted);padding:4px}
+dialog{width:min(92%,520px);border:0;border-radius:18px;padding:18px;background:var(--card);color:var(--text)}
+dialog::backdrop{background:#0008}
+label{display:block;margin:12px 0 4px;font-weight:600}
+.hint{font-size:13px;color:var(--muted);line-height:1.4}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.row .ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+#install{display:none;margin:10px 14px 0;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px;line-height:1.45}
+#install button{float:right;background:transparent;color:var(--muted);padding:0 4px}
 </style>
 </head>
 <body>
-<header><h1>🌱 Agronexa IA</h1><div><button id="new">Nuevo</button><button id="cfg">Ajustes</button></div></header>
-<div id="chat"></div>
+<header>
+  <div><h1>🌱 Agronexa IA</h1><div class="sub">Tricar Sales · produce · ventas</div></div>
+  <div><button id="new" type="button">Nuevo</button><button id="cfg" type="button">Ajustes</button></div>
+</header>
+<div id="install"><button id="installX" type="button" aria-label="Cerrar">✕</button>📱 <b>Úsala como app en tu iPhone:</b> toca <b>Compartir</b> en Safari y luego <b>“Agregar a pantalla de inicio”</b>.</div>
+<main id="chat" aria-live="polite"></main>
+<div id="quick">
+  <button type="button">🍓 Revisar calidad de esta fresa por foto</button>
+  <button type="button">📦 ¿Cuántas cajas/pallets son en total?</button>
+  <button type="button">💵 Ayúdame a cotizar esta venta</button>
+  <button type="button">✉️ Redacta un mensaje de venta para un cliente</button>
+  <button type="button">🌡️ ¿A qué temperatura guardo este producto?</button>
+  <button type="button">🚚 Arma el resumen de este embarque</button>
+</div>
+<div id="preview"><img id="previewImg" alt="Foto adjunta"><span>Foto lista para enviar</span><button id="removePhoto" type="button">Quitar</button></div>
 <form id="f">
-<label id="clip" style="margin:0">📷<input id="img" type="file" accept="image/*" hidden></label>
-<textarea id="q" rows="1" placeholder="Pregunta lo que sea"></textarea>
-<button id="send">Enviar</button>
+  <label id="clip" title="Adjuntar foto">📷<input id="img" type="file" accept="image/*" hidden></label>
+  <textarea id="q" rows="1" placeholder="Pregunta lo que sea" enterkeyhint="send"></textarea>
+  <button id="send" type="submit">Enviar</button>
 </form>
 <dialog id="dlg">
-<label>Clave de API de Gemini</label><input id="key" type="password" autocomplete="off">
-<label>Modelo</label><input id="model" type="text" autocapitalize="off">
-<label>Instrucciones de tu IA</label><textarea id="sys" rows="8"></textarea>
-<p><button id="save">Guardar</button></p>
+  <h2 style="margin:0">Ajustes</h2>
+  <label for="key">Clave de API de Gemini</label>
+  <input id="key" type="password" autocomplete="off" placeholder="Pega tu clave aquí">
+  <p class="hint">Se guarda solo en este navegador/teléfono. Nunca la compartas por chat ni la subas a GitHub.</p>
+  <label for="model">Modelo</label>
+  <input id="model" type="text" autocapitalize="off" autocorrect="off">
+  <label for="sys">Instrucciones de tu IA</label>
+  <textarea id="sys" rows="8"></textarea>
+  <div class="row"><button id="cancel" type="button" class="ghost">Cancelar</button><button id="save" type="button">Guardar</button></div>
 </dialog>
 <script>
 const $=id=>document.getElementById(id);
-const DEF="Eres Agronexa IA, un asistente experto en todos los temas, con especial dominio de la agricultura. Responde en español, directo y realista, sin adornos ni halagos. Si una idea es mala, dilo y explica por qué. Si no sabes algo o no estás seguro, admítelo y nunca inventes. En matemáticas, resuelve paso a paso y verifica el resultado. Escribe en texto simple, sin formato Markdown.";
+const DEF="Eres Agronexa IA, asistente de produce y ventas agrícolas (para Tricar Sales y empresas de produce como AgroFresa). Ayudas con calidad de fruta y verdura, fresa y berries, cajas, clamshells, pallets, inventario, embarques, cadena de frío y temperaturas de almacenamiento, cotizaciones, precios por caja, mensajes de venta para clientes y seguimiento de pedidos. Responde en español claro, directo y práctico, con números verificados paso a paso en cuentas de cajas, pallets y dinero. Al analizar fotos de producto describe color, madurez, daños, moho o defectos visibles, estima la calidad y di qué revisar en persona para confirmar. Nunca inventes precios de mercado ni datos que no te den: si falta un dato para cotizar, pídelo. Escribe en texto simple, sin formato Markdown.";
 const get=(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 let hist=[];try{hist=JSON.parse(get("hist","[]"))}catch{}
-let photo=null,busy=false;
-function bubble(role,text){const d=document.createElement("div");d.className="m "+role;d.textContent=text;$("chat").append(d);$("chat").scrollTop=1e9;return d}
-function draw(){$("chat").textContent="";if(!hist.length)bubble("model","Hola, soy Agronexa IA. ¿En qué te ayudo?");hist.forEach(h=>bubble(h.role,h.text))}
-function openCfg(){$("key").value=get("key","");$("model").value=get("model","gemini-3.8-flash");$("sys").value=get("sys",DEF);$("dlg").showModal()}
+let photo=null,photoUrl=null,busy=false;
+function bubble(role,text,imgUrl){
+  const d=document.createElement("div");d.className="m "+role;
+  if(imgUrl){const im=document.createElement("img");im.src=imgUrl;im.alt="Foto enviada";d.append(im)}
+  const span=document.createElement("span");span.textContent=text;d.append(span);
+  if(role==="model"&&text&&text!=="Pensando…"){
+    const c=document.createElement("button");c.className="copy";c.type="button";c.textContent="Copiar respuesta";
+    c.onclick=async()=>{try{await navigator.clipboard.writeText(text);c.textContent="¡Copiado!"}catch{c.textContent="No se pudo copiar"}};
+    d.append(c);
+  }
+  $("chat").append(d);$("chat").scrollTop=1e9;return d;
+}
+function draw(){
+  $("chat").textContent="";
+  if(!hist.length)bubble("model","Hola, soy Agronexa IA 🍓 Te ayudo con produce y ventas: mándame foto del producto para revisar calidad, o dime cajas, precio y cliente y te armo la cotización.");
+  hist.forEach(h=>bubble(h.role,h.text));
+}
+function openCfg(){$("key").value=get("key","");$("model").value=get("model","gemini-3.8-flash");$("sys").value=get("sysProduce",DEF);$("dlg").showModal()}
 $("cfg").onclick=openCfg;
-$("save").onclick=()=>{put("key",$("key").value.trim());put("model",$("model").value.trim()||"gemini-3.8-flash");put("sys",$("sys").value.trim()||DEF);$("dlg").close()};
+$("cancel").onclick=()=>$("dlg").close();
+$("save").onclick=()=>{put("key",$("key").value.trim());put("model",$("model").value.trim()||"gemini-3.8-flash");put("sysProduce",$("sys").value.trim()||DEF);$("dlg").close()};
 $("new").onclick=()=>{if(!busy&&confirm("¿Borrar el chat?")){hist=[];put("hist","[]");draw()}};
-$("img").onchange=e=>{const file=e.target.files[0];if(!file)return;const im=new Image();im.onload=()=>{const s=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);photo=c.toDataURL("image/jpeg",.85).split(",")[1];$("clip").classList.add("on");URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(file)};
-$("f").onsubmit=async e=>{
- e.preventDefault();
- const text=$("q").value.trim();
- if(busy||(!text&&!photo))return;
- const key=get("key","");if(!key)return openCfg();
- busy=true;
- const shown=(photo?"📷 ":"")+(text||"Analiza esta foto");
- const contents=hist.slice(-20).map(h=>({role:h.role,parts:[{text:h.text}]}));
- const parts=[{text:text||"Analiza esta foto"}];
- if(photo)parts.push({inline_data:{mime_type:"image/jpeg",data:photo}});
- contents.push({role:"user",parts});
- bubble("user",shown);const wait=bubble("model","Pensando…");
- try{
-  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(get("model","gemini-3.8-flash"))+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({systemInstruction:{parts:[{text:get("sys",DEF)}]},contents})});
-  const j=await r.json();
-  if(!r.ok)throw new Error(j.error?.message||r.status);
-  const out=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||"").join("");
-  if(!out)throw new Error("Respuesta vacía, intenta de nuevo");
-  wait.textContent=out;
-  hist.push({role:"user",text:shown},{role:"model",text:out});put("hist",JSON.stringify(hist.slice(-60)));
-  $("q").value="";photo=null;$("img").value="";$("clip").classList.remove("on");
- }catch(err){wait.textContent="Error: "+err.message}
- busy=false;
+document.querySelectorAll("#quick button").forEach(b=>b.onclick=()=>{$("q").value=b.textContent.replace(/^\S+\s/,"");$("q").focus();autoGrow()});
+function clearPhoto(){photo=null;photoUrl=null;$("img").value="";$("clip").classList.remove("on");$("preview").style.display="none"}
+$("removePhoto").onclick=clearPhoto;
+$("img").onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  const im=new Image();
+  im.onload=()=>{
+    const s=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas");
+    c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    photoUrl=c.toDataURL("image/jpeg",.85);photo=photoUrl.split(",")[1];
+    $("previewImg").src=photoUrl;$("preview").style.display="flex";$("clip").classList.add("on");
+    URL.revokeObjectURL(im.src);$("q").focus();
+  };
+  im.src=URL.createObjectURL(file);
 };
+function autoGrow(){const q=$("q");q.style.height="auto";q.style.height=Math.min(q.scrollHeight,120)+"px"}
+$("q").addEventListener("input",autoGrow);
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&matchMedia("(pointer:fine)").matches){e.preventDefault();$("f").requestSubmit()}});
+$("f").onsubmit=async e=>{
+  e.preventDefault();
+  const text=$("q").value.trim();
+  if(busy||(!text&&!photo))return;
+  const key=get("key","");if(!key){openCfg();return}
+  busy=true;$("send").disabled=true;$("send").textContent="…";
+  const shown=text||"Analiza esta foto";
+  const sentPhoto=photo,sentUrl=photoUrl;
+  const contents=hist.slice(-20).map(h=>({role:h.role,parts:[{text:h.text}]}));
+  const parts=[{text:shown}];
+  if(sentPhoto)parts.push({inline_data:{mime_type:"image/jpeg",data:sentPhoto}});
+  contents.push({role:"user",parts});
+  bubble("user",shown,sentUrl);
+  const wait=bubble("model","Pensando…");
+  try{
+    const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(get("model","gemini-3.8-flash"))+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({systemInstruction:{parts:[{text:get("sysProduce",DEF)}]},contents})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error?.message||("Error "+r.status));
+    const out=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||"").join("");
+    if(!out)throw new Error("Respuesta vacía, intenta de nuevo");
+    wait.remove();bubble("model",out);
+    hist.push({role:"user",text:(sentPhoto?"📷 ":"")+shown},{role:"model",text:out});
+    put("hist",JSON.stringify(hist.slice(-60)));
+    $("q").value="";autoGrow();clearPhoto();
+  }catch(err){
+    wait.textContent="⚠️ No pude responder: "+err.message+". Revisa tu clave en Ajustes, el nombre del modelo y tu conexión, e intenta de nuevo.";
+  }
+  busy=false;$("send").disabled=false;$("send").textContent="Enviar";
+};
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+if(isIOS&&!standalone&&get("installHint","")!=="off")$("install").style.display="block";
+$("installX").onclick=()=>{put("installHint","off");$("install").style.display="none"};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 draw();
 </script>
 </body>
