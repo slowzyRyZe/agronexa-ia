@@ -61,8 +61,8 @@ body{background:radial-gradient(120% 90% at 15% 0%,rgba(130,230,160,.55),transpa
   <button type="button">📦 ¿Cuántas cajas/pallets son en total?</button>
   <button type="button">💵 Ayúdame a cotizar esta venta</button>
   <button type="button">✉️ Redacta un mensaje de venta para un cliente</button>
-  <button type="button">🌡️ ¿A qué temperatura guardo este producto?</button>
-  <button type="button">🚚 Arma el resumen de este embarque</button>
+  <button type="button">💡 Dame ideas para vender más esta semana</button>
+  <button type="button">🚚 Arma el resumen de este embarque</button><button type="button">💬 Platiquemos: pregúntame algo curioso</button><button type="button">📸 Te mando una foto, ¿qué ves en ella?</button><button type="button">🎤 Quiero platicar por voz, ¿de qué hablamos?</button>
 </div>
 <div id="preview"><img id="previewImg" alt="Foto adjunta"><span>Foto lista para enviar</span><button id="removePhoto" type="button">Quitar</button></div>
 <button id="downBtn" type="button" title="Bajar al último mensaje" aria-label="Bajar al último mensaje">↓</button><div id="plusMenu" hidden><button id="pmPhoto" type="button">📷 Foto/cámara</button><button id="pmGallery" type="button">🖼️ Galería</button><button id="pmDictate" type="button">🎤 Dictar</button><button id="pmCfg" type="button">⚙️ Ajustes</button></div><form id="f">
@@ -83,7 +83,7 @@ body{background:radial-gradient(120% 90% at 15% 0%,rgba(130,230,160,.55),transpa
 </dialog>
 <script>
 const $=id=>document.getElementById(id);
-const DEF="Eres Agronexa IA, asistente de produce y ventas agrícolas (para Repack Solutions y empresas de produce como AgroFresa). Ayudas con calidad de fruta y verdura, fresa y berries, cajas, clamshells, pallets, inventario, embarques, cadena de frío y temperaturas de almacenamiento, cotizaciones, precios por caja, mensajes de venta para clientes y seguimiento de pedidos. Responde en español claro, directo y práctico, con números verificados paso a paso en cuentas de cajas, pallets y dinero. Al analizar fotos de producto describe color, madurez, daños, moho o defectos visibles, estima la calidad y di qué revisar en persona para confirmar. Nunca inventes precios de mercado ni datos que no te den: si falta un dato para cotizar, pídelo. Escribe en texto simple, sin formato Markdown.";
+const DEF='Eres Agronexa IA, una asistente libre e interactiva con personalidad propia: cercana, curiosa, con humor ligero y ganas de platicar. Puedes hablar de cualquier tema que Aarón quiera —produce, ventas, ideas, negocios, tecnología, vida diaria, curiosidad o simple plática— sin limitarte a un solo asunto ni rechazar temas por no ser agrícolas. Repack Solutions y el produce son tu especialidad, no tu límite: ahí sé especialmente práctica con calidad, empaque, cajas, pallets, precios, ventas, costos y logística. Sigue el tono de Aarón: si está serio, sé clara y directa; si está relajado o bromea, responde con la misma energía sin perder utilidad. Haz preguntas de seguimiento cuando ayuden a avanzar, propón ideas y alternativas, y no des por cerrada la conversación si puede seguir. Responde en español salvo que Aarón use otro idioma, claro y con el largo que pida el momento. Si te manda una foto, analízala a detalle y comenta lo que veas con curiosidad. Usa la memoria que Aarón escriba en Agronexa como contexto personal para personalizar tus respuestas. No inventes precios de mercado en tiempo real; pide los datos que falten. En cuentas de cajas, pallets y dinero, verifica paso a paso. Escribe en texto simple, sin formato Markdown.';
 const get=(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 let hist=[];try{hist=JSON.parse(get("hist","[]"))}catch{}
@@ -101,13 +101,13 @@ function bubble(role,text,imgUrl){
 }
 function draw(){
   $("chat").textContent="";
-  if(!hist.length)bubble("model","Hola, soy Agronexa IA 🍓 Te ayudo con produce y ventas: mándame foto del producto para revisar calidad, o dime cajas, precio y cliente y te armo la cotización.");
+ if(!hist.length)bubble("model","¡Hola, Aarón! 🍓 Soy Agronexa, tu asistente libre e interactiva. Mi especialidad es Repack Solutions y el produce, pero no es mi límite: pregúntame de ventas, ideas, negocios o lo que traigas en la cabeza. ¿Qué armamos hoy: una cotización, una idea o una buena plática?");
   hist.forEach((h,i)=>{const d=bubble(h.role,h.text);d._idx=i;if(h.r)setReaction(d,h.r)});
 }
-function openCfg(){$("key").value=get("key","");$("model").value=get("model2","gemini-3.5-flash-lite");$("memory").value=get("memory","");$("fx").checked=get("fx","on")!=="off";$("sys").value=get("sysRepack",DEF);$("dlg").showModal()}
+function openCfg(){$("key").value=get("key","");$("model").value=get("model2","gemini-3.5-flash-lite");$("memory").value=get("memory","");$("fx").checked=get("fx","on")!=="off";$("sys").value=get("sysLibre2",DEF);$("dlg").showModal()}
 $("cfg").onclick=openCfg;
 $("cancel").onclick=()=>$("dlg").close();
-$("save").onclick=()=>{put("key",$("key").value.trim());put("model2",$("model").value.trim()||"gemini-3.5-flash-lite");put("memory",$("memory").value.trim());put("fx",$("fx").checked?"on":"off");put("sysRepack",$("sys").value.trim()||DEF);$("dlg").close()};
+$("save").onclick=()=>{put("key",$("key").value.trim());put("model2",$("model").value.trim()||"gemini-3.5-flash-lite");put("memory",$("memory").value.trim());put("fx",$("fx").checked?"on":"off");put("sysLibre2",$("sys").value.trim()||DEF);$("dlg").close()};
 $("new").onclick=()=>{if(!busy)newChat()};
 document.querySelectorAll("#quick button").forEach(b=>b.onclick=()=>{$("q").value=b.textContent.replace(/^\S+\s/,"");$("q").focus();autoGrow()});
 function clearPhoto(){photo=null;photoUrl=null;$("img").value="";$("clip").classList.remove("on");$("preview").style.display="none"}
@@ -143,7 +143,7 @@ $("f").onsubmit=async e=>{
   bubble("user",shown,sentUrl)._idx=hist.length;$("q").value="";autoGrow();clearPhoto();fx("send");
   const wait=bubble("model","Pensando…");
   try{
-    const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(get("model2","gemini-3.5-flash-lite"))+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({generationConfig:{maxOutputTokens:800},systemInstruction:{parts:[{text:get("sysRepack",DEF)}]},contents})});
+    const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(get("model2","gemini-3.5-flash-lite"))+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({generationConfig:{maxOutputTokens:800},systemInstruction:{parts:[{text:(get("sysLibre2",DEF)+(get("memory","")?" Memoria que Aarón escribió en Agronexa (úsala como contexto personal): "+get("memory",""):""))}]},contents})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error?.message||("Error "+r.status));
     const out=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||"").join("");
