@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 120" role="img" aria-labelledby="title">
+<title id="title">Agronexa</title>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path fill="#a5ce39" stroke="#a5ce39" stroke-width="2" d="M8 104C11 48 53 8 111 8c-5 45-31 80-80 95 20-30 41-51 68-68C62 48 30 72 8 104Z"/>
+<path fill="#1f6b35" stroke="#1f6b35" stroke-width="2" d="M12 107c23-40 56-60 101-64-18 17-34 34-48 53 22-13 43-21 65-22-29 22-63 35-102 37Z"/>
+<path stroke="#fff" stroke-width="5" d="M17 99c25-39 55-58 91-60M27 100c26-20 54-30 82-30"/>
+</g>
+<text x="142" y="84" font-family="Arial,Helvetica,sans-serif" font-size="58" font-weight="700" letter-spacing="-2"><tspan fill="#123b22">Agro</tspan><tspan fill="#8fc43d">nexa</tspan></text>
+</svg>
