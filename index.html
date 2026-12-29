@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1f6b35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agronexa IA">
 <title>Agronexa IA</title>
-<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
 <style>
 *{box-sizing:border-box}
-body{margin:0;height:100dvh;display:flex;flex-direction:column;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f3f7f1;color:#17251a}
-header{background:#1f6b35;color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;justify-content:space-between;align-items:center}
-h1{font-size:19px;margin:0;line-height:0}
-.brand{display:block;width:160px;height:auto;max-height:42px}
-button{font:inherit;border:0;border-radius:18px;padding:9px 14px;background:#1f6b35;color:#fff;cursor:pointer}
-button:focus-visible,textarea:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #8ccf55;outline-offset:2px}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;font:16px -apple-system,sans-serif;background:#f3f7f1;color:#17251a}
+header{background:#1f6b35;color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 14px 12px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:19px;margin:0}
+button{font:inherit;border:0;border-radius:18px;padding:9px 14px;background:#1f6b35;color:#fff}
 header button{background:#ffffff30;margin-left:6px}
 #chat{flex:1;overflow-y:auto;padding:14px}
 .m{max-width:85%;width:fit-content;padding:10px 13px;border-radius:16px;margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff}
@@ -21,27 +21,25 @@ header button{background:#ffffff30;margin-left:6px}
 form{display:flex;gap:8px;padding:10px 10px calc(env(safe-area-inset-bottom) + 10px);background:#fff;align-items:flex-end}
 textarea,input[type=password],input[type=text]{font:inherit;width:100%;border:1px solid #b9ccb4;border-radius:14px;padding:9px 12px}
 form textarea{resize:none;max-height:110px}
-#clip{font-size:22px;padding:6px;cursor:pointer}
+#clip{font-size:22px;padding:6px}
 #clip.on{background:#cfe8c6;border-radius:10px}
-dialog{width:92%;max-width:480px;border:0;border-radius:18px;padding:18px;box-shadow:0 12px 40px #17251a30}
-dialog::backdrop{background:#17251a80}
+dialog{width:92%;border:0;border-radius:18px;padding:18px}
 label{display:block;margin:10px 0 4px;font-weight:600}
-@media(max-width:380px){.brand{width:132px}header{padding-left:10px;padding-right:10px}header button{padding:8px 10px;margin-left:3px}}
 </style>
 </head>
 <body>
-<header><h1><img class="brand" src="agronexa-logo.svg" alt="Agronexa IA"></h1><div><button id="new" type="button">Nuevo</button><button id="cfg" type="button">Ajustes</button></div></header>
-<div id="chat" aria-live="polite"></div>
+<header><h1>🌱 Agronexa IA</h1><div><button id="new">Nuevo</button><button id="cfg">Ajustes</button></div></header>
+<div id="chat"></div>
 <form id="f">
-<label id="clip" style="margin:0" aria-label="Adjuntar imagen">📷<input id="img" type="file" accept="image/*" hidden></label>
-<textarea id="q" rows="1" placeholder="Pregunta lo que sea" aria-label="Tu pregunta"></textarea>
-<button id="send" type="submit">Enviar</button>
+<label id="clip" style="margin:0">📷<input id="img" type="file" accept="image/*" hidden></label>
+<textarea id="q" rows="1" placeholder="Pregunta lo que sea"></textarea>
+<button id="send">Enviar</button>
 </form>
-<dialog id="dlg" aria-label="Ajustes de Agronexa IA">
-<label for="key">Clave de API de Gemini</label><input id="key" type="password" autocomplete="off">
-<label for="model">Modelo</label><input id="model" type="text" autocapitalize="off">
-<label for="sys">Instrucciones de tu IA</label><textarea id="sys" rows="8"></textarea>
-<p><button id="save" type="button">Guardar</button></p>
+<dialog id="dlg">
+<label>Clave de API de Gemini</label><input id="key" type="password" autocomplete="off">
+<label>Modelo</label><input id="model" type="text" autocapitalize="off">
+<label>Instrucciones de tu IA</label><textarea id="sys" rows="8"></textarea>
+<p><button id="save">Guardar</button></p>
 </dialog>
 <script>
 const $=id=>document.getElementById(id);
@@ -56,13 +54,13 @@ function openCfg(){$("key").value=get("key","");$("model").value=get("model","ge
 $("cfg").onclick=openCfg;
 $("save").onclick=()=>{put("key",$("key").value.trim());put("model",$("model").value.trim()||"gemini-3.8-flash");put("sys",$("sys").value.trim()||DEF);$("dlg").close()};
 $("new").onclick=()=>{if(!busy&&confirm("¿Borrar el chat?")){hist=[];put("hist","[]");draw()}};
-$("img").onchange=e=>{const file=e.target.files[0];if(!file)return;const im=new Image();im.onload=()=>{const s=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);photo=c.toDataURL("image/jpeg",.85).split(",")[1];$("clip").classList.add("on");URL.revokeObjectURL(im.src)};im.onerror=()=>{URL.revokeObjectURL(im.src);alert("No se pudo leer la imagen.")};im.src=URL.createObjectURL(file)};
+$("img").onchange=e=>{const file=e.target.files[0];if(!file)return;const im=new Image();im.onload=()=>{const s=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);photo=c.toDataURL("image/jpeg",.85).split(",")[1];$("clip").classList.add("on");URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(file)};
 $("f").onsubmit=async e=>{
  e.preventDefault();
  const text=$("q").value.trim();
  if(busy||(!text&&!photo))return;
  const key=get("key","");if(!key)return openCfg();
- busy=true;$("send").disabled=true;
+ busy=true;
  const shown=(photo?"📷 ":"")+(text||"Analiza esta foto");
  const contents=hist.slice(-20).map(h=>({role:h.role,parts:[{text:h.text}]}));
  const parts=[{text:text||"Analiza esta foto"}];
@@ -79,7 +77,7 @@ $("f").onsubmit=async e=>{
   hist.push({role:"user",text:shown},{role:"model",text:out});put("hist",JSON.stringify(hist.slice(-60)));
   $("q").value="";photo=null;$("img").value="";$("clip").classList.remove("on");
  }catch(err){wait.textContent="Error: "+err.message}
- finally{busy=false;$("send").disabled=false}
+ busy=false;
 };
 draw();
 </script>
