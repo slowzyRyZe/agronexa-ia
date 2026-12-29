@@ -35,7 +35,7 @@ form{display:flex;gap:8px;padding:10px 10px calc(env(safe-area-inset-bottom) + 1
 textarea,input[type=password],input[type=text]{font:inherit;width:100%;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);color:var(--text)}
 form textarea{resize:none;max-height:120px}
 #clip{font-size:22px;padding:6px;cursor:pointer;border-radius:10px}
-#clip.on{background:var(--user)}
+#clip.on{background:var(--user)}#mic{background:transparent;font-size:22px;padding:6px;border-radius:10px}#mic.on{background:#c0392b}
 #preview{display:none;align-items:center;gap:8px;padding:8px 12px;background:var(--card)}
 #preview img{width:52px;height:52px;object-fit:cover;border-radius:10px}
 #preview button{background:transparent;color:var(--muted);padding:4px}
@@ -67,7 +67,7 @@ label{display:block;margin:12px 0 4px;font-weight:600}
 <div id="preview"><img id="previewImg" alt="Foto adjunta"><span>Foto lista para enviar</span><button id="removePhoto" type="button">Quitar</button></div>
 <form id="f">
   <label id="clip" title="Adjuntar foto">📷<input id="img" type="file" accept="image/*" hidden></label>
-  <textarea id="q" rows="1" placeholder="Pregunta lo que sea" enterkeyhint="send"></textarea>
+  <button id="mic" type="button" title="Hablar" aria-label="Hablar">🎤</button><textarea id="q" rows="1" placeholder="Pregunta lo que sea" enterkeyhint="send"></textarea>
   <button id="send" type="submit">Enviar</button>
 </form>
 <dialog id="dlg">
@@ -127,9 +127,9 @@ $("img").onchange=e=>{
 };
 function autoGrow(){const q=$("q");q.style.height="auto";q.style.height=Math.min(q.scrollHeight,120)+"px"}
 $("q").addEventListener("input",autoGrow);
-$("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&matchMedia("(pointer:fine)").matches){e.preventDefault();$("f").requestSubmit()}});
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&matchMedia("(pointer:fine)").matches){e.preventDefault();if(window._fromVoice){window._fromVoice=false}else if(typeof stopVoice==="function")stopVoice();$("f").requestSubmit()}});
 $("f").onsubmit=async e=>{
-  e.preventDefault();
+  e.preventDefault();if(window._fromVoice){window._fromVoice=false}else if(typeof stopVoice==="function")stopVoice();
   const text=$("q").value.trim();
   if(busy||(!text&&!photo))return;
   const key=get("key","");if(!key){openCfg();return}
@@ -148,7 +148,7 @@ $("f").onsubmit=async e=>{
     if(!r.ok)throw new Error(j.error?.message||("Error "+r.status));
     const out=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||"").join("");
     if(!out)throw new Error("Respuesta vacía, intenta de nuevo");
-    wait.remove();bubble("model",out);
+    wait.remove();bubble("model",out);if(voiceMode)speak(out);
     hist.push({role:"user",text:(sentPhoto?"📷 ":"")+shown},{role:"model",text:out});
     put("hist",JSON.stringify(hist.slice(-60)));
     clearPhoto();
@@ -161,7 +161,7 @@ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
 if(isIOS&&!standalone&&get("installHint","")!=="off")$("install").style.display="block";
 $("installX").onclick=()=>{put("installHint","off");$("install").style.display="none"};
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+let rec=null,voiceMode=false;function speak(t){if(!("speechSynthesis" in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="es-MX";const vs=speechSynthesis.getVoices();const v=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith("es-mx"))||vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith("es"));if(v)u.voice=v;u.onend=()=>{if(voiceMode)startRec()};speechSynthesis.speak(u)}catch{}}function stopVoice(){voiceMode=false;try{rec&&rec.stop()}catch{}try{window.speechSynthesis&&speechSynthesis.cancel()}catch{}$("mic").classList.remove("on");$("mic").textContent="🎤"}function startRec(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert("Este navegador no soporta reconocimiento de voz. Prueba en Safari o Chrome actualizado, o escribe tu mensaje.");stopVoice();return}rec=new SR();rec.lang="es-MX";rec.interimResults=false;rec.maxAlternatives=1;rec.onresult=e=>{const t=e.results[0][0].transcript.trim();if(t){$("q").value=t;autoGrow();window._fromVoice=true;$("f").requestSubmit()}};rec.onerror=e=>{if(e.error==="no-speech"&&voiceMode){startRec();return}if(voiceMode&&e.error!=="aborted")alert("No pude escucharte. Revisa el permiso del micrófono e intenta de nuevo.");if(e.error!=="aborted")stopVoice()};try{rec.start()}catch{}}$("mic").onclick=()=>{if(voiceMode){stopVoice();return}voiceMode=true;$("mic").classList.add("on");$("mic").textContent="⏹️";startRec()};if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 draw();
 </script>
 </body>
