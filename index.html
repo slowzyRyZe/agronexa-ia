@@ -104,10 +104,10 @@ function draw(){
   if(!hist.length)bubble("model","Hola, soy Agronexa IA 🍓 Te ayudo con produce y ventas: mándame foto del producto para revisar calidad, o dime cajas, precio y cliente y te armo la cotización.");
   hist.forEach(h=>bubble(h.role,h.text));
 }
-function openCfg(){$("key").value=get("key","");$("model").value=get("model","gemini-3.8-flash");$("sys").value=get("sysRepack",DEF);$("dlg").showModal()}
+function openCfg(){$("key").value=get("key","");$("model").value=get("model2","gemini-3.5-flash-lite");$("sys").value=get("sysRepack",DEF);$("dlg").showModal()}
 $("cfg").onclick=openCfg;
 $("cancel").onclick=()=>$("dlg").close();
-$("save").onclick=()=>{put("key",$("key").value.trim());put("model",$("model").value.trim()||"gemini-3.8-flash");put("sysRepack",$("sys").value.trim()||DEF);$("dlg").close()};
+$("save").onclick=()=>{put("key",$("key").value.trim());put("model2",$("model").value.trim()||"gemini-3.5-flash-lite");put("sysRepack",$("sys").value.trim()||DEF);$("dlg").close()};
 $("new").onclick=()=>{if(!busy&&confirm("¿Borrar el chat?")){hist=[];put("hist","[]");draw()}};
 document.querySelectorAll("#quick button").forEach(b=>b.onclick=()=>{$("q").value=b.textContent.replace(/^\S+\s/,"");$("q").focus();autoGrow()});
 function clearPhoto(){photo=null;photoUrl=null;$("img").value="";$("clip").classList.remove("on");$("preview").style.display="none"}
@@ -140,10 +140,10 @@ $("f").onsubmit=async e=>{
   const parts=[{text:shown}];
   if(sentPhoto)parts.push({inline_data:{mime_type:"image/jpeg",data:sentPhoto}});
   contents.push({role:"user",parts});
-  bubble("user",shown,sentUrl);
+  bubble("user",shown,sentUrl);$("q").value="";autoGrow();clearPhoto();
   const wait=bubble("model","Pensando…");
   try{
-    const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(get("model","gemini-3.8-flash"))+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:get("sysRepack",DEF)}]},contents})});
+    const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(get("model2","gemini-3.5-flash-lite"))+":generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({generationConfig:{maxOutputTokens:800},systemInstruction:{parts:[{text:get("sysRepack",DEF)}]},contents})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error?.message||("Error "+r.status));
     const out=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||"").join("");
@@ -151,7 +151,7 @@ $("f").onsubmit=async e=>{
     wait.remove();bubble("model",out);
     hist.push({role:"user",text:(sentPhoto?"📷 ":"")+shown},{role:"model",text:out});
     put("hist",JSON.stringify(hist.slice(-60)));
-    $("q").value="";autoGrow();clearPhoto();
+    clearPhoto();
   }catch(err){
     wait.textContent="⚠️ No pude responder: "+err.message+". Revisa tu clave en Ajustes, el nombre del modelo y tu conexión, e intenta de nuevo.";
   }
