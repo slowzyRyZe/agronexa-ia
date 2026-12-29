@@ -51,7 +51,7 @@ label{display:block;margin:12px 0 4px;font-weight:600}
 </head>
 <body>
 <header>
-  <div><h1>🌱 Agronexa IA</h1><div class="sub">Tricar Sales · produce · ventas</div></div>
+  <div><h1>🌱 Agronexa IA</h1><div class="sub">Repack Solutions · produce · ventas</div></div>
   <div><button id="new" type="button">Nuevo</button><button id="cfg" type="button">Ajustes</button></div>
 </header>
 <div id="install"><button id="installX" type="button" aria-label="Cerrar">✕</button>📱 <b>Úsala como app en tu iPhone:</b> toca <b>Compartir</b> en Safari y luego <b>“Agregar a pantalla de inicio”</b>.</div>
@@ -83,7 +83,7 @@ label{display:block;margin:12px 0 4px;font-weight:600}
 </dialog>
 <script>
 const $=id=>document.getElementById(id);
-const DEF="Eres Agronexa IA, asistente de produce y ventas agrícolas (para Tricar Sales y empresas de produce como AgroFresa). Ayudas con calidad de fruta y verdura, fresa y berries, cajas, clamshells, pallets, inventario, embarques, cadena de frío y temperaturas de almacenamiento, cotizaciones, precios por caja, mensajes de venta para clientes y seguimiento de pedidos. Responde en español claro, directo y práctico, con números verificados paso a paso en cuentas de cajas, pallets y dinero. Al analizar fotos de producto describe color, madurez, daños, moho o defectos visibles, estima la calidad y di qué revisar en persona para confirmar. Nunca inventes precios de mercado ni datos que no te den: si falta un dato para cotizar, pídelo. Escribe en texto simple, sin formato Markdown.";
+const DEF="Eres Agronexa IA, asistente de produce y ventas agrícolas (para Repack Solutions y empresas de produce como AgroFresa). Ayudas con calidad de fruta y verdura, fresa y berries, cajas, clamshells, pallets, inventario, embarques, cadena de frío y temperaturas de almacenamiento, cotizaciones, precios por caja, mensajes de venta para clientes y seguimiento de pedidos. Responde en español claro, directo y práctico, con números verificados paso a paso en cuentas de cajas, pallets y dinero. Al analizar fotos de producto describe color, madurez, daños, moho o defectos visibles, estima la calidad y di qué revisar en persona para confirmar. Nunca inventes precios de mercado ni datos que no te den: si falta un dato para cotizar, pídelo. Escribe en texto simple, sin formato Markdown.";
 const get=(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 let hist=[];try{hist=JSON.parse(get("hist","[]"))}catch{}
@@ -104,10 +104,10 @@ function draw(){
   if(!hist.length)bubble("model","Hola, soy Agronexa IA 🍓 Te ayudo con produce y ventas: mándame foto del producto para revisar calidad, o dime cajas, precio y cliente y te armo la cotización.");
   hist.forEach(h=>bubble(h.role,h.text));
 }
-function openCfg(){$("key").value=get("key","");$("model").value=get("model","gemini-3.8-flash");$("sys").value=get("sysProduce",DEF);$("dlg").showModal()}
+function openCfg(){$("key").value=get("key","");$("model").value=get("model","gemini-3.8-flash");$("sys").value=get("sysRepack",DEF);$("dlg").showModal()}
 $("cfg").onclick=openCfg;
 $("cancel").onclick=()=>$("dlg").close();
-$("save").onclick=()=>{put("key",$("key").value.trim());put("model",$("model").value.trim()||"gemini-3.8-flash");put("sysProduce",$("sys").value.trim()||DEF);$("dlg").close()};
+$("save").onclick=()=>{put("key",$("key").value.trim());put("model",$("model").value.trim()||"gemini-3.8-flash");put("sysRepack",$("sys").value.trim()||DEF);$("dlg").close()};
 $("new").onclick=()=>{if(!busy&&confirm("¿Borrar el chat?")){hist=[];put("hist","[]");draw()}};
 document.querySelectorAll("#quick button").forEach(b=>b.onclick=()=>{$("q").value=b.textContent.replace(/^\S+\s/,"");$("q").focus();autoGrow()});
 function clearPhoto(){photo=null;photoUrl=null;$("img").value="";$("clip").classList.remove("on");$("preview").style.display="none"}
@@ -143,7 +143,7 @@ $("f").onsubmit=async e=>{
   bubble("user",shown,sentUrl);
   const wait=bubble("model","Pensando…");
   try{
-    const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(get("model","gemini-3.8-flash"))+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({systemInstruction:{parts:[{text:get("sysProduce",DEF)}]},contents})});
+    const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(get("model","gemini-3.8-flash"))+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({systemInstruction:{parts:[{text:get("sysRepack",DEF)}]},contents})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error?.message||("Error "+r.status));
     const out=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||"").join("");
